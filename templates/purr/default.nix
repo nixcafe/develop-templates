@@ -1,9 +1,14 @@
 { inputs, ... }:
 {
-  description = "A minimal flake using purr standalone (mkFlake)";
+  description = "Minimal purr flake using mkFlake";
   path = "${inputs.purr}/template/default";
   welcomeText = ''
-    # Purr Standalone Template
-    Run `nix develop` to enter the dev shell.
+    # purr
+
+    - Add outputs under `packages/`, `shells/`, `checks/`, and the other directories purr discovers.
+    - `nix flake show` lists the discovered outputs.
+    - `nix fmt` formats the Nix files.
+
+    Docs: https://github.com/nixcafe/purr
   '';
 }

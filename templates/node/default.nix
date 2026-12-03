@@ -1,9 +1,12 @@
 { inputs, ... }:
 {
-  description = "Node.js development environment with Node.js, Bun, Deno, and ni";
+  description = "Node.js dev shell with corepack, ni, Bun, and Deno";
   path = "${inputs.templates-node}";
   welcomeText = ''
-    # Node.js Template
-    Run `nix develop` to enter the dev shell.
+    # Node.js
+
+    - `nix develop` opens a shell with Node.js, corepack, ni, Bun, and Deno.
+    - `nix fmt` formats the Nix files.
+    - `nix flake check` runs nixfmt, deadnix, and statix.
   '';
 }

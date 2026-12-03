@@ -1,15 +1,17 @@
 {
+  description = "Nix flake templates for development environments";
+
   inputs = {
-    # nixos-unstable (use flakehub to avoid github api limit)
+    # nixos-unstable from FlakeHub, which avoids GitHub API rate limits
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1.*.tar.gz";
     purr.url = "https://flakehub.com/f/nixcafe/purr/0.1.*.tar.gz";
 
-    # see: https://github.com/cachix/git-hooks.nix
     git-hooks = {
       url = "https://flakehub.com/f/cachix/git-hooks.nix/0.1.*.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Template sources from github.com/nixcafe-develop
     templates-colmena-config = {
       url = "github:nixcafe-develop/colmena-config";
       flake = false;
@@ -46,12 +48,12 @@
       url = "github:nixcafe-develop/rust";
       flake = false;
     };
-    templates-typst = {
-      url = "github:nixcafe-develop/typst";
-      flake = false;
-    };
     templates-secrets = {
       url = "github:nixcafe-develop/nix-secrets";
+      flake = false;
+    };
+    templates-typst = {
+      url = "github:nixcafe-develop/typst";
       flake = false;
     };
   };
@@ -61,5 +63,10 @@
     inputs.purr.lib.mkFlake {
       inherit inputs;
       src = ./.;
+      outputsBuilder =
+        { pkgs, ... }:
+        {
+          formatter = pkgs.nixfmt-tree;
+        };
     };
 }

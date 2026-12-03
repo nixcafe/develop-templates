@@ -1,9 +1,12 @@
 { inputs, ... }:
 {
-  description = "Nix development environment with nixfmt, deadnix, and statix (default template)";
+  description = "Nix dev shell with nixfmt, deadnix, statix, and pre-commit hooks";
   path = "${inputs.templates-nix}";
   welcomeText = ''
-    # Nix Template
-    Run `nix develop` to enter the dev shell.
+    # Nix
+
+    - `nix develop` opens a shell with nixfmt, deadnix, and statix.
+    - `nix fmt` formats the Nix files.
+    - `nix flake check` runs nixfmt, deadnix, and statix.
   '';
 }

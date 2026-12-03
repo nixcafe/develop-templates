@@ -1,9 +1,13 @@
 { inputs, ... }:
 {
-  description = "A minimal flake using purr with flake-parts";
+  description = "Minimal purr flake using flake-parts";
   path = "${inputs.purr}/template/flake-parts";
   welcomeText = ''
-    # Purr + flake-parts Template
-    Run `nix develop` to enter the dev shell.
+    # purr with flake-parts
+
+    - Add outputs under `packages/`, `shells/`, `checks/`, and the other directories purr discovers.
+    - `nix flake show` lists the discovered outputs.
+
+    Docs: https://github.com/nixcafe/purr
   '';
 }

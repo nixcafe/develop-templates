@@ -1,98 +1,93 @@
 # develop-templates
 
-Nix flake templates for development environments.
+Nix flake templates for development environments, built with [purr](https://github.com/nixcafe/purr).
 
-[Template site](https://templates.nixcafe.org) · [FlakeHub](https://flakehub.com/flake/nixcafe/develop-templates) · [License](LICENSE)
+Docs: [templates.nixcafe.org](https://templates.nixcafe.org) | FlakeHub: [nixcafe/develop-templates](https://flakehub.com/flake/nixcafe/develop-templates)
 
-## Quick Start
+## Usage
 
 ```bash
-# Register the alias (once)
-nix registry add beans "github:nixcafe/develop-templates"
-
-# Copy one template into the current directory
-nix flake init -t beans#node
-nix flake init -t beans#python
-nix flake init -t beans#rust
-nix flake init -t beans#java
-
-# Enter the development shell
+mkdir my-project && cd my-project
+nix flake init -t github:nixcafe/develop-templates#rust
+git init && git add -A
 nix develop
 ```
 
-`nix flake init` copies the template files into the current directory. `nix develop` starts a shell with the language toolchain, formatters, linters, and pre-commit hooks defined by the template. If direnv is installed, run `direnv allow` to load the shell automatically.
+`nix flake init` copies the template into the current directory. Run `git init && git add -A` before `nix develop`, because pre-commit hooks, the `python` editable install, and `secrets` `update-secrets` require a git repository. `nix develop` opens the dev shell and installs the pre-commit hook. With direnv, run `direnv allow` to load the shell on `cd`.
 
-## Available Templates
+There is no `default` template, so always pass a name. A registry alias saves typing:
 
-There are 13 templates:
+```bash
+nix registry add beans github:nixcafe/develop-templates
+nix flake init -t beans#rust
+```
 
-| Template | Stack | What's included |
-|---|---|---|
-| `nix` | Nix | nixfmt, deadnix, statix, and pre-commit hooks |
-| `node` | Node.js, Bun, Deno | Node.js runtime, corepack, ni, Bun, and Deno |
-| `python` | Python | Python version from `requires-python`, ruff, ruff-format, and hatchling |
-| `rust` | Rust | cargo, rustc, clippy, rustfmt, and Rust source for rust-analyzer |
-| `java` | Java | GraalVM JDK, Maven, and Gradle |
-| `kotlin` | Kotlin | GraalVM JDK, Kotlin compiler, and Gradle |
-| `latex` | LaTeX | texlive, latexmk, texlab, chktex, latexindent, and minted |
-| `typst` | Typst | Typst, tinymist, Nix formatters and linters, and pre-commit hooks |
-| `nix-config` | NixOS, nix-darwin, home-manager | System configurations, pre-commit hooks, and ISO, VM, and cloud image recipes |
-| `colmena-config` | NixOS and Colmena | NixOS configuration with Colmena deployment and image recipes in `meta.nix` |
-| `secrets` | agenix and ragenix | age-encrypted per-host and shared secrets, YubiKey keys, and `update-secrets` |
-| `purr` | purr | Minimal flake using purr standalone (mkFlake) |
-| `purr-flake-parts` | purr and flake-parts | Minimal flake using purr with flake-parts |
+## Templates
 
-## How It Works
+| Command | Contents |
+|---|---|
+| `nix flake init -t github:nixcafe/develop-templates#nix` | nixfmt, deadnix, statix, and pre-commit hooks |
+| `nix flake init -t github:nixcafe/develop-templates#node` | Node.js, corepack, ni, Bun, and Deno |
+| `nix flake init -t github:nixcafe/develop-templates#python` | Python from `requires-python`, uv2nix, ruff hooks, and a `nix build` package |
+| `nix flake init -t github:nixcafe/develop-templates#rust` | cargo, rustc, clippy, rustfmt, rust-src, and a `nix build` package |
+| `nix flake init -t github:nixcafe/develop-templates#java` | GraalVM CE, Maven, and Gradle |
+| `nix flake init -t github:nixcafe/develop-templates#kotlin` | GraalVM CE, kotlinc, and Gradle |
+| `nix flake init -t github:nixcafe/develop-templates#latex` | TeX Live, latexmk, texlab, chktex, and latexindent |
+| `nix flake init -t github:nixcafe/develop-templates#typst` | typst, tinymist, and typstyle |
+| `nix flake init -t github:nixcafe/develop-templates#nix-config` | NixOS, nix-darwin, and Home Manager configs with ISO installer images |
+| `nix flake init -t github:nixcafe/develop-templates#colmena-config` | `nix-config` plus Colmena deployment |
+| `nix flake init -t github:nixcafe/develop-templates#secrets` | age secrets with ragenix, YubiKey keys, and an `update-secrets` app |
+| `nix flake init -t github:nixcafe/develop-templates#purr` | Minimal purr flake using `mkFlake` |
+| `nix flake init -t github:nixcafe/develop-templates#purr-flake-parts` | Minimal purr flake using flake-parts |
 
-Most templates are wrappers that point at a dedicated repository under [nixcafe-develop](https://github.com/nixcafe-develop):
+Each template prints the commands it supports after `nix flake init`.
+
+## How it works
+
+Each directory under `templates/` is one template. purr reads `templates/<name>/default.nix` and exposes it as `templates.<name>`.
+
+Eleven templates point at a source repo under [nixcafe-develop](https://github.com/nixcafe-develop), pulled in as a non-flake input:
 
 ```nix
 # templates/node/default.nix
 { inputs, ... }:
 {
-  description = "Node.js development environment with Node.js, Bun, Deno, and ni";
+  description = "Node.js dev shell with corepack, ni, Bun, and Deno";
   path = "${inputs.templates-node}";
   welcomeText = ''
-    # Node.js Template
-    Run `nix develop` to enter the dev shell.
+    # Node.js
+
+    - `nix develop` opens a shell with Node.js, corepack, ni, Bun, and Deno.
+    - `nix fmt` formats the Nix files.
+    - `nix flake check` runs nixfmt, deadnix, and statix.
   '';
 }
 ```
 
-The `purr` and `purr-flake-parts` templates use subdirectories of the `purr` input instead, so `flake.nix` has no separate inputs for them:
+`purr` and `purr-flake-parts` copy `template/default` and `template/flake-parts` from the purr input.
 
-```nix
-# templates/purr/default.nix
-path = "${inputs.purr}/template/default";
-
-# templates/purr-flake-parts/default.nix
-path = "${inputs.purr}/template/flake-parts";
+```text
+flake.nix           inputs, mkFlake call, and formatter
+templates/<name>/   one template per directory
+shells/default/     dev shell
+checks/git-hooks/   nixfmt, deadnix, and statix hooks
 ```
 
-The template flake uses [purr](https://github.com/nixcafe/purr) to discover templates and other outputs:
+## Adding a template
 
-```
-flake.nix                    # inputs and mkFlake call
-templates/                   # 13 templates, each a default.nix wrapper
-shells/default/default.nix   # Development shell with nixfmt, deadnix, and statix
-checks/git-hooks/            # pre-commit hooks
-```
-
-Each directory under `templates/` becomes a template with the same name. The flake does not define a `default` template, so pass a name with `-t` (for example, `nix flake init -t beans#nix`).
+1. Create the source repo under `nixcafe-develop`.
+2. Add a `templates-<name>` input with `flake = false` to `flake.nix`.
+3. Add `templates/<name>/default.nix`.
+4. Run `nix flake lock` and `nix flake check`.
+5. Add a row to the table above.
 
 ## Development
 
 ```bash
-git clone https://github.com/nixcafe/develop-templates.git
-cd develop-templates
-nix develop        # development shell with nixfmt, deadnix, and statix
-
-nix flake check    # run all checks
+nix develop        # nixfmt, deadnix, statix, and the pre-commit hook
+nix fmt            # format every Nix file
+nix flake check    # run the hooks and evaluate every template
 ```
-
-## Documentation
-
-Documentation is at [templates.nixcafe.org](https://templates.nixcafe.org), including quick start, template details, and the contributing guide.
 
 ## License
 

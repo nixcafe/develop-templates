@@ -1,10 +1,13 @@
 { inputs, ... }:
 {
-  description = "Rust development environment with cargo, rustc, clippy, rustfmt, and rust-analyzer source resolution";
+  description = "Rust dev shell with cargo, rustc, clippy, rustfmt, and rust-src";
   path = "${inputs.templates-rust}";
   welcomeText = ''
-    # Rust Template
-    Run `nix develop` to enter the dev shell.
-    Run `nix build` to build the project.
+    # Rust
+
+    - `nix develop` opens a shell with cargo, rustc, clippy, and rustfmt.
+    - `nix build` builds the package from `Cargo.toml`.
+    - `nix fmt` formats the Nix files.
+    - `nix flake check` runs cargo check, clippy, rustfmt, and the Nix linters.
   '';
 }

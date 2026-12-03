@@ -1,9 +1,12 @@
 { inputs, ... }:
 {
-  description = "Kotlin development environment with GraalVM JDK, Kotlin compiler, and Gradle";
+  description = "Kotlin dev shell with GraalVM CE, kotlinc, and Gradle";
   path = "${inputs.templates-kotlin}";
   welcomeText = ''
-    # Kotlin Template
-    Run `nix develop` to enter the dev shell.
+    # Kotlin
+
+    - `nix develop` opens a shell with GraalVM CE, kotlinc, and Gradle.
+    - `nix fmt` formats the Nix files.
+    - `nix flake check` runs nixfmt, deadnix, and statix.
   '';
 }

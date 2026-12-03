@@ -1,79 +1,42 @@
-# templates
+# develop-templates
 
-`templates` is a collection of [Nix flake](https://nixos.wiki/wiki/Flakes) templates for development environments. Each template provides a `flake.nix` and the project files needed to start work in an empty directory.
-
-The flake is published on [FlakeHub](https://flakehub.com/flake/nixcafe/develop-templates).
-
-## Quick Start
+develop-templates is a flake of `nix flake init` templates. Language templates give you a
+dev shell with the toolchain and pre-commit hooks. The configuration templates give you a
+NixOS, nix-darwin, and Home Manager setup built on [purr](https://purr.nixcafe.org) and
+[cattery](https://cattery.nixcafe.org), and a repository for age-encrypted secrets.
 
 ```bash
-# Register an alias (optional)
-nix registry add beans "github:nixcafe/develop-templates"
-
-# Initialize a template
-nix flake init -t beans#node
-
-# Enter the development shell
+mkdir my-project && cd my-project
+nix flake init -t github:nixcafe/develop-templates#rust
+git init && git add -A
 nix develop
 ```
 
-Without the alias:
+There is no `default` template, so always pass a name. Register a short alias once and
+use it everywhere:
 
 ```bash
-nix flake init -t "github:nixcafe/develop-templates#node" --refresh
+nix registry add beans github:nixcafe/develop-templates
+nix flake init -t beans#python
 ```
 
-Replace `node` with any template name from the table below.
+Hosts that use cattery-modules already have the `beans` entry.
 
-## Available Templates
+## What every template shares
 
-| Template | Language or use case | Contents |
-|---|---|---|
-| `nix` | Nix | `nixfmt`, `deadnix`, `statix` |
-| `node` | Node.js | Node.js, Bun, Deno, `ni`, `corepack` |
-| `python` | Python | Python version from `requires-python`, `ruff`, `hatchling` |
-| `rust` | Rust | `cargo`, `rustc`, `clippy`, `rustfmt`, `pkg-config`, `RUST_SRC_PATH` for rust-analyzer |
-| `java` | Java | GraalVM CE JDK, Maven, Gradle |
-| `kotlin` | Kotlin | GraalVM CE JDK, Kotlin compiler, Gradle |
-| `latex` | LaTeX | TeX Live, `latexmk`, `texlab`, `nixfmt`, `deadnix`, `statix` |
-| `typst` | Typst | Typst, `tinymist`, `nixfmt`, `deadnix`, `statix` |
-| `nix-config` | NixOS and macOS | NixOS, nix-darwin, home-manager, cattery-modules, image recipes via `meta.nix` |
-| `colmena-config` | NixOS deployment | NixOS, Colmena, cattery-modules, image recipes via `meta.nix` |
-| `secrets` | Secrets management | ragenix, age, `age-plugin-yubikey`, `nixfmt`, `deadnix`, `statix` |
-| `purr` | purr | Standalone purr project using `mkFlake` |
-| `purr-flake-parts` | purr with flake-parts | purr project using flake-parts |
+* A purr flake with `nixpkgs`, `purr`, and `git-hooks` from FlakeHub.
+* `nixfmt`, `deadnix`, and `statix` as pre-commit hooks, installed when you enter the dev
+  shell and run by `nix flake check`.
+* `nix fmt` with `nixfmt-tree`.
+* An `.envrc` for direnv.
+* No `flake.lock` and no `LICENSE`. The first Nix command writes the lock file, and the
+  license is your choice.
 
-See the [Available Templates](/templates) page for usage examples and details about how the templates are built.
+The `purr` and `purr-flake-parts` templates are the exception. They are the minimal
+starter flakes from the purr repository and have no dev shell or hooks.
 
-## Repository layout
+[Quick Start](/quick-start): Create a project, why git comes before nix develop, and the commands each template supports.
 
-Most templates are wrappers around a repository under [nixcafe-develop](https://github.com/nixcafe-develop). Each wrapper sets `description`, `path`, and `welcomeText`:
+[Templates](/templates): Every template, its tools, and its layout.
 
-```nix
-# templates/node/default.nix
-{ inputs, ... }:
-{
-  description = "Node.js development environment with Node.js, Bun, Deno, and ni";
-  path = "${inputs.templates-node}";
-  welcomeText = ''
-    # Node.js Template
-    Run `nix develop` to enter the dev shell.
-  '';
-}
-```
-
-For these templates, `path` points at a `templates-*` input in the root `flake.nix`. The input is declared with `flake = false`, so the template repository is fetched as plain source rather than as a flake.
-
-The `purr` and `purr-flake-parts` templates work differently. Their `path` values point at `inputs.purr/template/default` and `inputs.purr/template/flake-parts`, so they use the `purr` flake input and have no separate template input.
-
-The root `flake.nix` has 14 inputs: `nixpkgs`, `purr`, `git-hooks`, and 11 `templates-*` inputs. It calls `inputs.purr.lib.mkFlake` with `src = ./.`, and purr discovers the `templates/`, `shells/`, and `checks/` directories:
-
-```text
-flake.nix
-flake.lock
-templates/<name>/default.nix
-shells/default/default.nix
-checks/git-hooks/default.nix
-```
-
-See [Quick Start](/quick-start) for setup instructions and [Contributing](/contributing) for the process of adding a template.
+[Contributing](/contributing): How the template sources are pulled in, and how to add a template.

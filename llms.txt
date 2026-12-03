@@ -1,8 +1,8 @@
 # templates
 
-templates - Nix flake templates for reproducible development environments
+Nix flake templates for development shells, system configurations, and secrets
 
-- [templates](/index): Nix flake templates for reproducible development environments
-- [Quick Start](/quick-start): Get started with templates
-- [Available Templates](/templates): Full list of Nix development templates
-- [Contributing](/contributing): How to contribute new templates
+- [develop-templates](/index.md): Nix flake templates for development shells, system configurations, and secrets
+- [Quick Start](/quick-start.md): Create a project from a template, set up git and direnv, and run the template's commands
+- [Templates](/templates.md): Every develop-templates template, its tools, and what it builds
+- [Contributing](/contributing.md): How develop-templates publishes templates from the nixcafe-develop repositories, and how to add one

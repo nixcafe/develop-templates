@@ -1,85 +1,149 @@
 # Contributing
 
-This project follows [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow). Make changes on a feature branch and open a pull request against the `main` branch.
+Two places hold the templates:
 
-## Development Shell
+* [nixcafe/develop-templates](https://github.com/nixcafe/develop-templates) is the flake
+  you pass to `nix flake init -t`. It contains no template files itself.
+* [nixcafe-develop](https://github.com/nixcafe-develop) has one repository per template
+  with the actual files. Each one is a GitHub template repository, so
+  `gh repo create --template` works too.
 
-```bash
-git clone https://github.com/nixcafe/develop-templates.git
-cd develop-templates
-nix develop
+## How a template is published
+
+```mermaid
+flowchart TD
+  repo["nixcafe-develop/node"]
+  input["input templates-node, flake = false"]
+  file["templates/node/default.nix"]
+  output["templates.node"]
+  init["nix flake init -t beans#node"]
+
+  repo --> input
+  input --> file
+  file --> output
+  output --> init
 ```
 
-The dev shell provides `nixfmt`, `deadnix`, and `statix`. It also installs the [git-hooks](https://github.com/cachix/git-hooks.nix) hooks, so formatting and linting run when you commit.
-
-Run the checks manually with:
-
-```bash
-nix flake check
-```
-
-## Creating a Feature Branch
-
-```bash
-git checkout -b feat/my-new-template
-```
-
-## Adding a New Nix Template
-
-1. Create a repository under [nixcafe-develop](https://github.com/nixcafe-develop) with a `flake.nix` and the project files that the template should copy. The existing template repositories do not include a `flake.lock`.
-
-2. Add the repository as a flake input in the root `flake.nix`:
+`flake.nix` declares each source repository as a non-flake input. Nix fetches it as a
+plain source tree and does not evaluate its `flake.nix`:
 
 ```nix
-templates-<name> = {
-  url = "github:nixcafe-develop/<repo-name>";
+# flake.nix
+templates-node = {
+  url = "github:nixcafe-develop/node";
   flake = false;
 };
 ```
 
-3. Create `templates/<name>/default.nix`:
+develop-templates is itself a purr flake with `src = ./.`. purr imports every
+`templates/<name>/default.nix` and exposes it as `templates.<name>`:
 
 ```nix
+# templates/node/default.nix
 { inputs, ... }:
 {
-  description = "Description of your template";
-  path = "${inputs.templates-<name>}";
+  description = "Node.js dev shell with corepack, ni, Bun, and Deno";
+  path = "${inputs.templates-node}";
   welcomeText = ''
-    # Template Name
-    Run `nix develop` to enter the dev shell.
+    # Node.js
+
+    - `nix develop` opens a shell with Node.js, corepack, ni, Bun, and Deno.
+    - `nix fmt` formats the Nix files.
+    - `nix flake check` runs nixfmt, deadnix, and statix.
   '';
 }
 ```
 
-The directory name under `templates/` becomes the template name. For example, `templates/rust/default.nix` is used with `nix flake init -t beans#rust`.
+The `secrets` template reads the `nix-secrets` repository. `purr` and `purr-flake-parts`
+use `${inputs.purr}/template/default` and `${inputs.purr}/template/flake-parts`.
 
-4. Run the checks:
+`flake.lock` pins every source repository, so a template only changes for users after
+the lock file is updated with `nix flake update <input>` and pushed.
+
+## Rules for template repositories
+
+* **purr layout.** `flake.nix` calls `inputs.purr.lib.mkFlake` with `src = ./develop` for
+  language templates, or `src = ./.` for configuration templates. Take `nixpkgs`, `purr`,
+  and `git-hooks` from FlakeHub.
+* **Inline formatter.** Set the formatter in `flake.nix` with `outputsBuilder`:
+
+  ```nix
+  outputsBuilder =
+    { pkgs, ... }:
+    {
+      formatter = pkgs.nixfmt-tree;
+    };
+  ```
+
+  Use `nixfmt-tree`, not plain `nixfmt`. Plain `nixfmt` reads stdin when `nix fmt` runs
+  without arguments.
+* **Hooks are evaluated once.** Define the hooks in `checks/git-hooks/default.nix` and
+  have the dev shell reuse that check for its `shellHook` and packages:
+
+  ```nix
+  # develop/shells/default/default.nix
+  { inputs, pkgs, system, ... }:
+  let
+    gitHooks = inputs.self.checks.${system}.git-hooks;
+  in
+  pkgs.mkShell {
+    packages = gitHooks.enabledPackages;
+    inherit (gitHooks) shellHook;
+  }
+  ```
+
+  Add a tool as a hook rather than as a separate shell package when a hook exists for it.
+* **The `system` argument.** Files under `checks/`, `shells/`, and `apps/`, and the
+  `outputsBuilder` function, take `system` from purr as a function argument. Modules and
+  packages read `pkgs.stdenv.hostPlatform.system`. Never use `pkgs.system`.
+* **No `flake.lock` and no `LICENSE`.** Users get fresh inputs on their first Nix command
+  and pick their own license.
+* **An `.envrc`** with `use flake` and a `.gitignore` that covers `.direnv/`, `result*`,
+  and `/.pre-commit-config.yaml`.
+
+## Add a template
+
+1. Create the source repository under `nixcafe-develop` and mark it as a template
+   repository on GitHub.
+2. Add a `templates-<name>` input with `flake = false` to `flake.nix` in develop-templates.
+3. Add `templates/<name>/default.nix` with `description`, `path`, and `welcomeText`.
+4. Run `nix flake lock` to pin the new input.
+5. Add the template to the table in `README.md` and to the docs.
+
+Keep `welcomeText` to commands the template supports:
+
+| Command | Mention it when |
+|---|---|
+| `nix develop` | The template has a dev shell |
+| `nix fmt` | The flake has a formatter |
+| `nix flake check` | The template has the `git-hooks` check |
+| `nix build` | The template has `packages.default` |
+
+## Verify
 
 ```bash
+nix develop                                  # nixfmt, deadnix, statix, and the hooks
+nixfmt --check $(git ls-files '*.nix')
+deadnix -L --fail
+statix check
+nix flake check --all-systems --no-build     # evaluates every template on every system
 nix flake check
 ```
 
-5. Open a pull request against `main`.
+Try a template end to end from your checkout before you open a pull request:
 
-For a template that reads from another flake input instead of a `templates-*` input, follow the approach used by `templates/purr/default.nix` and `templates/purr-flake-parts/default.nix`. Both reference directories under `inputs.purr`.
+```bash
+cd "$(mktemp -d)"
+nix flake init -t ~/src/develop-templates#node
+git init && git add -A
+nix flake check
+```
 
-## CI
+CI runs both `nix flake check` commands on every pull request, and a push to `main`
+publishes a rolling release to FlakeHub. Nix only sees files that git tracks, so run
+`git add -N` on new files before you evaluate. Update inputs with `nix flake update`, never
+by editing `flake.lock`.
 
-The workflow in `.github/workflows/flake-check.yml` runs `nix flake check` on pull requests to `main`.
-
-The workflow in `.github/workflows/flakehub-publish-rolling.yml` publishes each push to `main` to [FlakeHub](https://flakehub.com) as `nixcafe/develop-templates` with rolling versioning.
-
-## Branch Protection
-
-The `main` branch is protected:
-
-* Pull requests require at least one approval.
-* Status checks must pass before merging.
-* New commits dismiss stale reviews.
-
-## Code Style
-
-* Nix: follow `nixfmt` output.
-* No unused bindings (`deadnix`).
-* `statix` warnings must be clean.
-* Use `_:` for empty patterns, except where the spread is intentional.
+Documentation changes for this site go to
+[nixcafe/nixcafe-docs](https://github.com/nixcafe/nixcafe-docs) under
+`apps/develop-templates`.

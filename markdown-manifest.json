@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "files": {
+    "/contributing.md": "bc21b8cf55dbbf07edbd48636bc3785e1b853ed47f99a614459bad9a84726df0",
+    "/index.md": "0bf5313373de524c102ae088d075fda867651b8fcea9fd30f8f9146c74f0a2c6",
+    "/llms-full.txt": "0e4a54a58f18cf4d511e87a67ebc457319cf79f5c8153f737af13b121a423b9c",
+    "/llms.txt": "99f6a9b3e9fff778ab2e4091287d3fb66b805ca888f275219998ada312cd9e8a",
+    "/quick-start.md": "2da0eac8e8280476c8e6648a9e58dc9d53d113c905dd6092b7fa5aadf48ea714",
+    "/templates.md": "09d21b0c9aa8cfdf820d708c88b9fefa263f813071006e8ee1f67ea5f9f02be2"
+  }
+}

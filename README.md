@@ -27,7 +27,7 @@ nix flake init -t beans#rust
 | Command | Contents |
 |---|---|
 | `nix flake init -t github:nixcafe/develop-templates#nix` | nixfmt, deadnix, statix, and pre-commit hooks |
-| `nix flake init -t github:nixcafe/develop-templates#node` | Node.js, corepack, ni, Bun, and Deno |
+| `nix flake init -t github:nixcafe/develop-templates#node` | Node.js, pnpm, Yarn, Bun, Deno, and ni |
 | `nix flake init -t github:nixcafe/develop-templates#python` | Python from `requires-python`, uv2nix, ruff hooks, and a `nix build` package |
 | `nix flake init -t github:nixcafe/develop-templates#rust` | cargo, rustc, clippy, rustfmt, rust-src, and a `nix build` package |
 | `nix flake init -t github:nixcafe/develop-templates#java` | GraalVM CE, Maven, and Gradle |
@@ -52,12 +52,12 @@ Eleven templates point at a source repo under [nixcafe-develop](https://github.c
 # templates/node/default.nix
 { inputs, ... }:
 {
-  description = "Node.js dev shell with corepack, ni, Bun, and Deno";
+  description = "Node.js dev shell with pnpm, Yarn, Bun, Deno, and ni";
   path = "${inputs.templates-node}";
   welcomeText = ''
     # Node.js
 
-    - `nix develop` opens a shell with Node.js, corepack, ni, Bun, and Deno.
+    - `nix develop` opens a shell with Node.js, pnpm, Yarn, Bun, Deno, and ni.
     - `nix fmt` formats the Nix files.
     - `nix flake check` runs nixfmt, deadnix, and statix.
   '';
